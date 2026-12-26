@@ -45,6 +45,11 @@ class TestProfile(unittest.TestCase):
         markup = (ROOT / "README.md").read_text(encoding="utf-8")
         linked = re.findall(r'(?:src|srcset)="\./cards/(.+?)\.svg"', markup)
         self.assertCountEqual(cards.keys(), linked)
+        self.assertEqual(set(cards), {p.stem for p in (ROOT / "cards").glob("*.svg")})
+        self.assertEqual(set(self.data["repos"]), {"codingstella/Lightswind-UI-Library", "thespiderdev/Animating-Buttons"})
+        for repo in self.data["repos"]:
+            self.assertIn(f'href="https://github.com/{repo}"', markup)
+        self.assertNotIn("data:image/png", cards["web"])
         for key, svg in cards.items():
             self.assertEqual((ROOT / "cards" / f"{key}.svg").read_text(encoding="utf-8"), svg)
             self.assertNotIn("<script", svg)

@@ -8,7 +8,7 @@ import re
 from urllib.request import Request, urlopen
 
 USER = "thespiderdev"
-REPOS = ("Animating-Buttons", "FlipVerse", "V-Do-Chrome-Extension")
+REPOS = ("codingstella/Lightswind-UI-Library", "thespiderdev/Animating-Buttons")
 
 
 class Calendar(HTMLParser):
@@ -77,10 +77,10 @@ def refresh():
     days = parse_calendar(get(f"https://github.com/users/{USER}/contributions"))
     repos = {}
     for name in REPOS:
-        metadata = json.loads(get(f"https://api.github.com/repos/{USER}/{name}"))
-        if metadata["private"] or metadata["full_name"].lower() != f"{USER}/{name}".lower():
+        metadata = json.loads(get(f"https://api.github.com/repos/{name}"))
+        if metadata["private"] or metadata["full_name"].lower() != name.lower():
             raise ValueError(f"Unexpected repository for {name}")
-        repos[name] = {"stars": int(metadata["stargazers_count"]), "language": metadata["language"]}
+        repos[name] = {"stars": int(metadata["stargazers_count"]), "forks": int(metadata["forks_count"])}
     return {"days": days, "repos": repos}
 
 

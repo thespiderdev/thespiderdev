@@ -373,17 +373,13 @@
     "2026-12-26": 8
   },
   "repos": {
-    "Animating-Buttons": {
+    "codingstella/Lightswind-UI-Library": {
+      "stars": 1303,
+      "forks": 129
+    },
+    "thespiderdev/Animating-Buttons": {
       "stars": 234,
-      "language": "TypeScript"
-    },
-    "FlipVerse": {
-      "stars": 35,
-      "language": "JavaScript"
-    },
-    "V-Do-Chrome-Extension": {
-      "stars": 11,
-      "language": "CSS"
+      "forks": 435
     }
   }
 }

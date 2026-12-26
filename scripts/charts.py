@@ -22,9 +22,10 @@ def heatmap(days, small):
     total = f"{sum(days.values()):,} contributions"
     dates = f"{stamp(start)} – {stamp(end)}"
     body = panel(w, h)
-    body += text(pad-1, 55, total, 34, 700, WHITE, -1.6)
+    body += (f'<text class="display" font-size="{45 if small else 46}" x="{pad}" y="60" '
+             f'letter-spacing="-.5" fill="{WHITE}">{sum(days.values()):,}<tspan dx="9" font-style="italic">contributions</tspan></text>')
     if small:
-        body += text(pad, 88, dates, 21, 500, MUTED, -.3)
+        body += text(pad, 88, dates, 19, 500, MUTED, -.3)
     else:
         body += text(w-pad, 52, dates, 17, 500, MUTED, -.2, "end")
 
@@ -54,7 +55,7 @@ def heatmap(days, small):
     for i, color in enumerate(RAMP):
         body += f'<rect x="{x+i*unit}" y="{baseline-unit+3}" width="{unit-3}" height="{unit-3}" rx="2" fill="{color}"/>'
     body += text(x+len(RAMP)*unit+6, baseline, "More", size, color=MUTED)
-    return svg(w, h+12, f"{total} from {stamp(start)} to {stamp(end)}", body)
+    return svg(w, h+12, f"{total} from {stamp(start)} to {stamp(end)}", body, serif=True)
 
 
 def monthly(days, small):
