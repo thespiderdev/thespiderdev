@@ -3,6 +3,8 @@
 The GitHub profile uses the root [README](README.md) and the pre-rendered SVGs in
 [cards](cards). The README contains links and small-screen image choices.
 Keep the two links in each project row adjacent so they fit on one line.
+The README selects the same SVG with a `#still` fragment for reduced-motion visitors.
+The image opens in its final state even if the browser does not pass that preference into the SVG.
 
 ## Preview and update
 
@@ -33,7 +35,7 @@ Missing days, incomplete tooltips and inconsistent totals stop the workflow befo
 
 ## Editing the artwork
 
-- [hero.py](scripts/hero.py) draws the web and spider. [art.py](scripts/art.py) defines shared colours, fonts and SVG helpers.
+- [hero.py](scripts/hero.py) draws the animated web and reveals the header text. [art.py](scripts/art.py) defines shared colours, fonts and SVG helpers.
 - [charts.py](scripts/charts.py) draws the calendar and the expandable monthly chart.
 - [tiles.py](scripts/tiles.py) draws the product artwork and GitHub links. Keep the two repository names in [activity.py](scripts/activity.py) in the same order as the product cards.
 - Update the README links and alternative text when changing the projects or bio.

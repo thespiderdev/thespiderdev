@@ -5,7 +5,7 @@ from calendar import month_abbr
 from datetime import date, timedelta
 
 from activity import summarize
-from art import WHITE, MUTED, RAMP, RED, LINE, panel, svg, text
+from art import WHITE, MUTED, RAMP, RED, LINE, enter, panel, svg, text
 
 
 def stamp(day):
@@ -21,7 +21,7 @@ def heatmap(days, small):
     side = step - (1.6 if small else 2.7)
     total = f"{sum(days.values()):,} contributions"
     dates = f"{stamp(start)} – {stamp(end)}"
-    body = panel(w, h)
+    body = ""
     body += (f'<text class="display" font-size="{45 if small else 46}" x="{pad}" y="60" '
              f'letter-spacing="-.5" fill="{WHITE}">{sum(days.values()):,}<tspan dx="9" font-style="italic">contributions</tspan></text>')
     if small:
@@ -43,18 +43,21 @@ def heatmap(days, small):
         color = RAMP[bisect_right([1, 3, 7, 15, 30], n)]
         columns[col].append(f'<rect x="{x:.2f}" y="{y+row*step:.2f}" width="{side:.2f}" '
                             f'height="{side:.2f}" fill="{color}" rx="{1.8 if small else 3}"/>')
+    body = panel(w, h) + enter(body, 960)
     for i, cells in enumerate(columns):
-        body += f'<g class="wave" style="animation-delay:{i*13}ms">{"".join(cells)}</g>\n'
+        body += f'<g class="wave" style="animation-delay:{1170+i*17}ms">{"".join(cells)}</g>\n'
     # Give the legend its own space so it never collides with a month label.
+    legend = ""
     if small:
-        body += text(pad, 244, "Daily contributions", 19, color=MUTED)
+        legend += text(pad, 244, "Daily contributions", 19, color=MUTED)
         x, baseline, unit, size = 368, 243, 16, 18
     else:
         x, baseline, unit, size = 730, 241, 15, 15
-    body += text(x-10, baseline, "Less", size, color=MUTED, anchor="end")
+    legend += text(x-10, baseline, "Less", size, color=MUTED, anchor="end")
     for i, color in enumerate(RAMP):
-        body += f'<rect x="{x+i*unit}" y="{baseline-unit+3}" width="{unit-3}" height="{unit-3}" rx="2" fill="{color}"/>'
-    body += text(x+len(RAMP)*unit+6, baseline, "More", size, color=MUTED)
+        legend += f'<rect x="{x+i*unit}" y="{baseline-unit+3}" width="{unit-3}" height="{unit-3}" rx="2" fill="{color}"/>'
+    legend += text(x+len(RAMP)*unit+6, baseline, "More", size, color=MUTED)
+    body += enter(legend, 1420)
     return svg(w, h+12, f"{total} from {stamp(start)} to {stamp(end)}", body, serif=True)
 
 
@@ -75,8 +78,8 @@ def monthly(days, small):
             body += (f'<rect class="grow" style="animation-delay:{i*38}ms" fill="{color}" '
                      f'x="{x-step*.37:.2f}" y="{baseline-bar:.2f}" width="{step*.74:.2f}" '
                      f'height="{bar:.2f}" rx="{min(4,bar*.3):.2f}"/>')
-        body += text(x, baseline-bar-9, count, 16 if small else 14, 600,
-                     RED if count == top else MUTED, -.5, "middle")
+        body += enter(text(x, baseline-bar-9, count, 16 if small else 14, 600,
+                     RED if count == top else MUTED, -.5, "middle"), 245+i*38)
         body += text(x, baseline+25, month, 16 if small else 14, 500, MUTED, -.5, "middle")
     if small:
         body += f'<path d="M25 238H535" stroke="{LINE}"/>'

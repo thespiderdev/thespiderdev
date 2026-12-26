@@ -19,21 +19,27 @@ CSS = """
 text{font-family:Space,Arial,sans-serif;font-variant-numeric:tabular-nums}
 .display{font-family:Instrument,Georgia,serif}
 @media (prefers-reduced-motion:no-preference) {
- .wave{animation:wave .55s ease-out backwards}
+ .enter{animation:land .83s cubic-bezier(.18,.82,.21,1) backwards}
+ @keyframes land{from{opacity:0;transform:translateY(19px)}}
+ .wave{animation:wave .53s cubic-bezier(.21,.69,.23,1) backwards;transform-box:fill-box;transform-origin:center}
  .grow{animation:grow .7s cubic-bezier(.2,.85,.3,1) backwards;transform-box:fill-box;transform-origin:bottom}
- @keyframes wave{from{opacity:.16}to{opacity:1}}
+ @keyframes wave{0%{opacity:0;transform:translateY(9px) scale(.72)}75%{opacity:1;transform:translateY(-1px) scale(1.02)}100%{opacity:1;transform:none}}
  @keyframes grow{from{transform:scaleY(.05)}to{transform:scaleY(1)}}
 }
 """
 
 
 def svg(w, h, title, body, css="", serif=False):
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+    return f"""<svg id="still" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
     viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">
 <title>{escape(title)}</title>
 <style>
 @font-face{{font-family:Space;src:url(data:font/woff2;base64,{FONT}) format("woff2");font-weight:400 700}}
-{SERIF if serif else ""}{CSS}{css}</style>
+{SERIF if serif else ""}{CSS}{css}
+#still:target *{{animation:none!important}}
+#still:target .pass,#still:target .light{{display:none}}
+#still:target .glint{{opacity:.48}}
+</style>
 {body}
 </svg>
 """
@@ -53,3 +59,7 @@ def panel(w, h, color=SURFACE, x=0):
 def arrow(x, y, size=16, color=INK):
     return (f'<path transform="translate({x} {y}) scale({size/16})" d="M1 15 15 1M2 1H15V14" '
             f'stroke="{color}" fill="none" stroke-width="2.4"/>')
+
+def enter(markup, delay):
+    """Stage content with CSS only. Static renderers see the complete card."""
+    return f'<g class="enter" style="animation-delay:{delay}ms">{markup}</g>'

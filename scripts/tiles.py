@@ -4,7 +4,7 @@ from base64 import b64encode
 from math import cos, sin, tau
 from random import Random
 
-from art import ASSETS, WHITE, MUTED, arrow, panel, svg, text
+from art import ASSETS, WHITE, MUTED, arrow, enter, panel, svg, text
 
 PROJECTS = (
     ("lightswind", "Lightswind UI", "Animated React components and", "page layouts built with Tailwind CSS."),
@@ -12,7 +12,19 @@ PROJECTS = (
 )
 
 MOTION = """
+.pass{display:none}
 @media (prefers-reduced-motion:no-preference) {
+ .project{animation:project .95s cubic-bezier(.21,.76,.24,1) backwards;transform-origin:225px 130px}
+ .pass{display:inline;animation:pass 1.35s cubic-bezier(.32,0,.26,1) both}
+ .numbers{animation:numbers .84s cubic-bezier(.17,.62,.3,1) backwards}
+ @keyframes project{
+  0%{opacity:0;transform:translateY(46px) rotate(var(--tilt)) scale(.89)}
+  67%{opacity:1;transform:translateY(-2.5px) scale(.995)}
+  85%{transform:translateY(1px)}
+  100%{transform:none}
+ }
+ @keyframes pass{from{transform:translateX(-190px) skewX(-24deg)}to{transform:translateX(580px) skewX(-24deg)}}
+ @keyframes numbers{from{transform:translateY(-360px)}to{transform:none}}
  .waveform{animation:breathe 9s ease-in-out infinite alternate;transform-origin:220px 97px}
  .logo{animation:float 6s ease-in-out infinite}
  .press{animation:press 4.8s ease-in-out infinite}
@@ -89,17 +101,35 @@ def buttons():
     return "".join(art)
 
 
+def rolled(value, x, y, small, delay, key):
+    # A single translated strip per counter keeps the numerals aligned.
+    def label(number, offset):
+        return text(x, y + offset + (10 if small else 7), f"{number:,}", 30 if small else 20, 550, WHITE, -.4)
+    parts = [f'<clipPath id="{key}"><rect x="{x-2}" y="{y-20}" width="110" height="40"/></clipPath>',
+             f'<g clip-path="url(#{key})"><g class="numbers" style="animation-delay:{delay}ms">']
+    for i in range(9):
+        parts.append(label(round(value * i / 9), (9-i)*40))
+    return "".join(parts) + label(value, 0) + "</g></g>"
+
+
 def showcase(i, small):
     _, title, one, two = PROJECTS[i]
     height = 260 if small else 302
     body = f'<g transform="translate({i*6} 0)">' + panel(444,height)
     body += f'<clipPath id="cover"><path d="M0 176V19Q0 0 19 0H425Q444 0 444 19V176Z"/></clipPath>'
-    body += '<g clip-path="url(#cover)">' + (buttons() if i else lightswind()) + '</g>'
-    body += text(24,232 if small else 224,title,40 if small else 31,650,WHITE,-1.5)
-    body += arrow(392 if small else 401,205 if small else 204,25 if small else 18,WHITE)
+    delay = 435 + i*165
+    body += '<g clip-path="url(#cover)">' + (buttons() if i else lightswind())
+    body += (f'<linearGradient id="beam"><stop stop-color="white" stop-opacity="0"/>'
+             '<stop offset=".51" stop-color="white" stop-opacity=".18"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>'
+             f'<rect class="pass" style="animation-delay:{delay+490}ms" width="132" height="176" fill="url(#beam)"/></g>')
+    title_row = text(24,232 if small else 224,title,40 if small else 31,650,WHITE,-1.5)
+    title_row += arrow(392 if small else 401,205 if small else 204,25 if small else 18,WHITE)
+    body += enter(title_row, delay+195)
     if not small:
-        body += text(25,256,one,18,450,MUTED,-.3) + text(25,279,two,18,450,MUTED,-.3)
-    return svg(450,height+2,f"{title}. {one} {two}",body+'</g>',MOTION)
+        body += enter(text(25,256,one,18,450,MUTED,-.3) + text(25,279,two,18,450,MUTED,-.3), delay+270)
+    tilt = 2.4 if i else -2.4
+    card = f'<g class="project" style="--tilt:{tilt}deg;animation-delay:{delay}ms">{body}</g></g>'
+    return svg(450,height+2,f"{title}. {one} {two}",card,MOTION)
 
 
 def repository(i, info, small):
@@ -114,8 +144,9 @@ def repository(i, info, small):
         body += mark("getbuttons.svg",21,y-15,30)
     body += text(61,y+(10 if small else 7),"GitHub",31 if small else 20,600,WHITE,-.7)
     body += f'<path transform="translate({201 if small else 233} {y}) scale({1.28 if small else .92})" d="M0 -12L3.6 -4L12 -3L6 3L7.6 11L0 7L-7.6 11L-6 3L-12 -3L-3.6 -4Z" fill="#ffd17a"/>'
-    body += text(224 if small else 252,y+(10 if small else 7),f"{stars:,}",30 if small else 20,550,WHITE,-.4)
+    delay = 805 + i*125
+    body += rolled(stars, 224 if small else 252, y, small, delay+120, "stars")
     body += f'<g transform="translate({338 if small else 349} {y}) scale({1.18 if small else .92})" stroke="{MUTED}" stroke-width="2" fill="none">'
     body += '<circle cx="-7" cy="-8" r="3"/><circle cx="7" cy="-8" r="3"/><circle cy="9" r="3"/><path d="M-7 -5V-2Q-7 1 0 1T7 -2V-5M0 1V6"/></g>'
-    body += text(359 if small else 367,y+(10 if small else 7),f"{forks:,}",30 if small else 20,550,WHITE,-.4)
-    return svg(450,height+10,f"{title} on GitHub. {stars} stars, {forks} forks.",body+'</g>')
+    body += rolled(forks, 359 if small else 367, y, small, delay+215, "forks")
+    return svg(450,height+10,f"{title} on GitHub. {stars} stars, {forks} forks.", enter(body+"</g>", delay), MOTION)
