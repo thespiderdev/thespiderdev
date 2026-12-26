@@ -3,6 +3,7 @@
 from datetime import date
 from html.parser import HTMLParser
 import json
+import os
 import re
 from urllib.request import Request, urlopen
 
@@ -64,6 +65,10 @@ def parse_calendar(html):
 
 def get(url):
     request = Request(url, headers={"User-Agent": f"{USER}-profile", "Accept-Language": "en"})
+    # Hosted runners share an anonymous API quota. Keep the calendar signed out.
+    token = os.getenv("GITHUB_TOKEN")
+    if token and url.startswith("https://api.github.com/repos/"):
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
     with urlopen(request, timeout=25) as response:
         return response.read().decode("utf-8")
 

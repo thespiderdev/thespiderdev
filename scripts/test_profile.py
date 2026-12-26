@@ -2,8 +2,9 @@ from datetime import date, timedelta
 import json
 import re
 import unittest
+from unittest.mock import patch
 
-from activity import parse_calendar, summarize
+from activity import get, parse_calendar, summarize
 from art import ROOT
 from render import render
 
@@ -30,6 +31,14 @@ class TestProfile(unittest.TestCase):
         for broken in ("", html.replace("1,004", "1,005"), html.replace('for="c0"', 'for="bad"')):
             with self.assertRaises(ValueError):
                 parse_calendar(broken)
+
+    @patch.dict("os.environ", {"GITHUB_TOKEN": "sample"})
+    @patch("activity.urlopen")
+    def test_auth_only_for_repository_api(self, fetch):
+        get("https://github.com/users/thespiderdev/contributions")
+        self.assertIsNone(fetch.call_args.args[0].get_header("Authorization"))
+        get("https://api.github.com/repos/thespiderdev/FlipVerse")
+        self.assertEqual(fetch.call_args.args[0].get_header("Authorization"), "Bearer sample")
 
     def test_cards(self):
         cards = render(self.data)
